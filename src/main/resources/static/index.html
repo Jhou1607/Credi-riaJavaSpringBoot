@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Gerenciamento de Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-store"></i>
+                    <h1>TechStore</h1>
+                </div>
+                <p class="subtitle">Sistema de Gerenciamento de Produtos de Tecnologia</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Add Product Section -->
+            <section class="card add-product-section">
+                <div class="card-header">
+                    <h2><i class="fas fa-plus-circle"></i> Adicionar Produto</h2>
+                </div>
+                <div class="card-body">
+                    <form id="addProductForm" class="product-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nome"><i class="fas fa-tag"></i> Nome do Produto</label>
+                                <input type="text" id="nome" placeholder="Ex: iPhone 15 Pro" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="categoria"><i class="fas fa-mobile-alt"></i> Categoria</label>
+                                <select id="categoria" required>
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Smartphone">📱 Smartphone</option>
+                                    <option value="Fone de Ouvido">🎧 Fone de Ouvido</option>
+                                    <option value="Carregador">🔌 Carregador</option>
+                                    <option value="Bateria">🔋 Bateria</option>
+                                    <option value="Cabo">🔌 Cabo</option>
+                                    <option value="Case">📱 Case</option>
+                                    <option value="Película">🛡️ Película</option>
+                                    <option value="Acessório">⚡ Acessório</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="descricao"><i class="fas fa-align-left"></i> Descrição</label>
+                                <textarea id="descricao" placeholder="Descreva o produto..." rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="preco"><i class="fas fa-dollar-sign"></i> Preço (R$)</label>
+                                <input type="number" id="preco" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Produto
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Products List Section -->
+            <section class="card products-section">
+                <div class="card-header">
+                    <h2><i class="fas fa-list"></i> Lista de Produtos</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Search and Filter -->
+                    <div class="search-filter">
+                        <div class="form-group">
+                            <label for="searchFilter"><i class="fas fa-search"></i> Filtrar Produtos</label>
+                            <input type="text" id="searchFilter" placeholder="Digite para filtrar produtos...">
+                        </div>
+                        <button onclick="carregarProdutos()" class="btn btn-secondary">
+                            <i class="fas fa-refresh"></i> Atualizar Lista
+                        </button>
+                    </div>
+
+                    <!-- Products Table -->
+                    <div class="table-container">
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Categoria</th>
+                                    <th>Preço</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <tr>
+                                    <td colspan="5" class="no-data">Nenhum produto encontrado</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Edit Product Modal -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> Editar Produto</h3>
+                    <button class="close-btn" onclick="fecharModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProductForm">
+                        <input type="hidden" id="editId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editNome"><i class="fas fa-tag"></i> Nome do Produto</label>
+                                <input type="text" id="editNome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCategoria"><i class="fas fa-mobile-alt"></i> Categoria</label>
+                                <select id="editCategoria" required>
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Smartphone">📱 Smartphone</option>
+                                    <option value="Fone de Ouvido">🎧 Fone de Ouvido</option>
+                                    <option value="Carregador">🔌 Carregador</option>
+                                    <option value="Bateria">🔋 Bateria</option>
+                                    <option value="Cabo">🔌 Cabo</option>
+                                    <option value="Case">📱 Case</option>
+                                    <option value="Película">🛡️ Película</option>
+                                    <option value="Acessório">⚡ Acessório</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editDescricao"><i class="fas fa-align-left"></i> Descrição</label>
+                                <textarea id="editDescricao" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="editPreco"><i class="fas fa-dollar-sign"></i> Preço (R$)</label>
+                                <input type="number" id="editPreco" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" onclick="fecharModal()" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Alterações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script>
+        const api = "/produto";
+        let produtos = [];
+
+        // Carregar produtos ao inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarProdutos();
+        });
+
+        // Toast notification system
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.getElementById('toast-container').appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Remove toast
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Form submission
+        document.getElementById('addProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            criar();
+        });
+
+        // Edit form submission
+        document.getElementById('editProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            salvarEdicao();
+        });
+
+        // Search filter
+        document.getElementById('searchFilter').addEventListener('input', function() {
+            filtrarProdutos();
+        });
+
+        async function criar() {
+            const nome = document.getElementById("nome").value;
+            const descricao = document.getElementById("descricao").value;
+            const precoStr = document.getElementById("preco").value;
+            const categoria = document.getElementById("categoria").value;
+            
+            if (!nome || !precoStr || !categoria) {
+                showToast("❌ Nome, preço e categoria são obrigatórios!", 'error');
+                return;
+            }
+            
+            const preco = parseFloat(precoStr);
+            if (isNaN(preco) || preco <= 0) {
+                showToast("❌ Preço deve ser um número válido maior que zero!", 'error');
+                return;
+            }
+            
+            try {
+                const resp = await fetch(api, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        nome: nome,
+                        descricao: descricao || null,
+                        preco: preco,
+                        categoria: categoria
+                    })
+                });
+                
+                if (resp.ok) {
+                    showToast("✅ Produto criado com sucesso!");
+                    document.getElementById("addProductForm").reset();
+                    carregarProdutos();
+                } else {
+                    const errorText = await resp.text();
+                    showToast("❌ Erro ao criar produto: " + errorText, 'error');
+                }
+            } catch (error) {
+                showToast("❌ Erro de conexão: " + error.message, 'error');
+            }
+        }
+
+        async function carregarProdutos() {
+            try {
+                const resp = await fetch(`${api}/todos`);
+                if (resp.ok) {
+                    produtos = await resp.json();
+                    renderizarTabela(produtos);
+                    showToast("✅ Lista atualizada!");
+                } else {
+                    showToast("❌ Erro ao carregar produtos!", 'error');
+                }
+            } catch (error) {
+                showToast("❌ Erro de conexão: " + error.message, 'error');
+            }
+        }
+
+        function renderizarTabela(produtosParaRenderizar) {
+            const tbody = document.getElementById('productsTableBody');
+            
+            if (produtosParaRenderizar.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">Nenhum produto encontrado</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = produtosParaRenderizar.map(produto => `
+                <tr>
+                    <td>${produto.id}</td>
+                    <td>${produto.nome}</td>
+                    <td>${produto.categoria}</td>
+                    <td>R$ ${produto.preco.toFixed(2)}</td>
+                    <td class="actions">
+                        <button onclick="editarProduto(${produto.id})" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="excluirProduto('${produto.nome}', ${produto.id})" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filtrarProdutos() {
+            const filtro = document.getElementById('searchFilter').value.toLowerCase();
+            const produtosFiltrados = produtos.filter(produto => 
+                produto.nome.toLowerCase().includes(filtro) ||
+                produto.categoria.toLowerCase().includes(filtro) ||
+                produto.descricao?.toLowerCase().includes(filtro)
+            );
+            renderizarTabela(produtosFiltrados);
+        }
+
+        async function editarProduto(id) {
+            try {
+                const produto = produtos.find(p => p.id === id);
+                if (!produto) {
+                    showToast("❌ Produto não encontrado!", 'error');
+                    return;
+                }
+
+                // Preencher modal com dados do produto
+                document.getElementById('editId').value = produto.id;
+                document.getElementById('editNome').value = produto.nome;
+                document.getElementById('editCategoria').value = produto.categoria;
+                document.getElementById('editDescricao').value = produto.descricao || '';
+                document.getElementById('editPreco').value = produto.preco;
+
+                // Mostrar modal
+                document.getElementById('editModal').style.display = 'flex';
+            } catch (error) {
+                showToast("❌ Erro ao carregar dados do produto!", 'error');
+            }
+        }
+
+        async function salvarEdicao() {
+            const id = document.getElementById('editId').value;
+            const nome = document.getElementById('editNome').value;
+            const categoria = document.getElementById('editCategoria').value;
+            const descricao = document.getElementById('editDescricao').value;
+            const preco = parseFloat(document.getElementById('editPreco').value);
+
+            if (!nome || !categoria || !preco) {
+                showToast("❌ Nome, categoria e preço são obrigatórios!", 'error');
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${api}?id=${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        nome: nome,
+                        categoria: categoria,
+                        descricao: descricao || null,
+                        preco: preco
+                    })
+                });
+                
+                if (resp.ok) {
+                    showToast("✅ Produto atualizado com sucesso!");
+                    fecharModal();
+                    carregarProdutos();
+                } else {
+                    const errorText = await resp.text();
+                    showToast("❌ Erro ao atualizar produto: " + errorText, 'error');
+                }
+            } catch (error) {
+                showToast("❌ Erro de conexão: " + error.message, 'error');
+            }
+        }
+
+        async function excluirProduto(nome, id) {
+            if (!confirm(`Tem certeza que deseja remover o produto "${nome}"?`)) {
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${api}?nome=${encodeURIComponent(nome)}`, { method: "DELETE" });
+                if (resp.ok) {
+                    showToast("✅ Produto removido com sucesso!");
+                    carregarProdutos();
+                } else {
+                    showToast("❌ Erro ao remover produto!", 'error');
+                }
+            } catch (error) {
+                showToast("❌ Erro de conexão: " + error.message, 'error');
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editProductForm').reset();
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModal();
+            }
+        });
+    </script>
+</body>
+</html>
